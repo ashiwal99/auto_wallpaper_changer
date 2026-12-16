@@ -1,180 +1,129 @@
-# Wallpaper and Lock Screen Changer Script Documentation 🌟
-## Overview
+# Wallpaper and Lock Screen Changer Documentation 🌟
 
-This script automates changing your desktop wallpaper and lock screen background on a Windows machine. It fetches a random or themed wallpaper from Unsplash using its API, downloads it, and applies it using Python 🐍 and PowerShell ⚡. Perfect for keeping your Windows setup fresh!
-Prerequisites 📋
+Automate changing your Windows desktop wallpaper and lock screen background using Python 🐍 and PowerShell ⚡. This project fetches wallpapers from the Unsplash API, saves them locally, and applies them to Windows.
 
-Before starting, ensure you have:
+Each user supplies their own Unsplash API access key via an environment variable—no personal API keys are stored in or shared through this repository.
 
-    Python installed (3.x recommended).
-        Install the requests library:
-        bash
+## Prerequisites 📋
 
-    pip install requests
+* **Python 3.x** installed on Windows.
+* **`requests` library** installed:
+  ```bash
+  pip install requests
 
-* PowerShell with administrative privileges.
-* An Unsplash API access key (details below).
-PowerShell execution policy set to allow scripts:
+```
 
-    Run in PowerShell as Administrator:
-    powershell
+* **Your own Unsplash API Access Key** (see [Getting & Setting Your Unsplash API Key](https://www.google.com/search?q=%23-getting--setting-your-unsplash-api-key)).
+* **PowerShell execution policy** configured to allow local/signed scripts. Run PowerShell **as Administrator**:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 
-        Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-        Type Y and press Enter to confirm.
+```
 
-## Files 📂
 
-The repository includes:
+Enter `Y` and press **Enter** to confirm.
+* **Administrator privileges** if your PowerShell script writes to `HKEY_LOCAL_MACHINE` (`HKLM`) registry keys.
 
-    fetch_wallpaper.py: Fetches and downloads the wallpaper.
-    set_wallpaper_lockscreen.ps1: Sets the wallpaper and lock screen.
-    run_wallpaper_script.bat: Triggers the PowerShell script.
+## Repository Files 📂
 
-## Registry Entries 🔧
+* `fetch_wallpaper.py`: Checks network connectivity, reads `unsplash_wall_changer`, selects a wallpaper query/color, and downloads the image into `downloads\wallpaper.jpg`.
+* `set_wallpaper_lockscreen.ps1`: Applies the downloaded image to the desktop wallpaper and lock screen.
+* `wallpaper_changer.bat` (or `run_wallpaper_script.bat`): Runs the Python and PowerShell steps together. Make sure the batch filename and paths in your setup match your actual files.
 
-The script modifies these registry values:
-Lock Screen Background
+## Getting & Setting Your Unsplash API Key 🔑
 
-    Path: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP
-        LockScreenImagePath: File path to the lock screen image.
-        LockScreenImageStatus: 1 (enabled).
-        LockScreenImageUrl: URL or path (optional).
+1. Create an account on [Unsplash](https://unsplash.com/).
+2. Open Unsplash Developers, go to **Your Apps** > **New Application**, create an app (for example, `Wallpaper Changer`), and copy your **Access Key**.
+3. Set the **`unsplash_wall_changer`** environment variable on your machine instead of hardcoding your key in `fetch_wallpaper.py`:
+* **PowerShell (current session only):**
+```powershell
+$env:unsplash_wall_changer="YOUR_ACCESS_KEY_HERE"
 
-Desktop Wallpaper
+```
 
-    Path: HKEY_CURRENT_USER\Control Panel\Desktop
-        WallPaper: File path to the wallpaper.
-        TileWallpaper: 0 (no tiling).
 
-Additional Desktop Settings
+* **PowerShell (persistent for your user account):**
+```powershell
+[Environment]::SetEnvironmentVariable("unsplash_wall_changer", "YOUR_ACCESS_KEY_HERE", "User")
 
-    Path: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP
-        DesktopImagePath: File path to the wallpaper.
-        DesktopImageStatus: 1 (enabled).
-        DesktopImageUrl: URL or path (optional).
+```
 
-Note: Some values may require manual adjustment if permissions or paths differ.
 
-## Getting an Unsplash API Key 🔑
+* **Command Prompt (persistent for your user account):**
+```cmd
+setx unsplash_wall_changer "YOUR_ACCESS_KEY_HERE"
 
-To use Unsplash, you need an API key:
+```
 
-    Sign Up:
-        Visit Unsplash.com and create an account.
-    Create an App:
-        Go to Unsplash Developers.
-        Click "Your Apps" > "New Application".
-        Name it (e.g., "Wallpaper Changer") and submit.
-    Get Your Key:
-        Copy the Access Key (e.g., 12345abcde...).
-        Add it to fetch_wallpaper.py:
-        python
 
-        access_key = "YOUR_ACCESS_KEY_HERE"
-    Rate Limits:
-        Free tier: 50 requests/hour—sufficient for personal use.
+
+
+
+> **Note:** After setting a persistent environment variable, reopen any open terminals, editors, or Task Scheduler sessions so they load the updated environment. Unsplash's free tier allows up to 50 requests per hour.
+
+## Customizing Wallpapers 🎨
+
+In `fetch_wallpaper.py`, you can customize how wallpapers are chosen:
+
+* **Vibrant themes & colors:** Adjust `VIBRANT_QUERIES` and `VIBRANT_COLORS` to favor vivid subjects and colors (and remove any query terms you do not want, such as nature or landscapes).
+* **Random wallpapers:** Set `search_query = ""` (or `None`) if you want to pull random landscape photos without a search keyword or color filter.
+* **Curated collection:** Set `collection_id` to a specific Unsplash collection ID when using random photo mode.
+* **Resolution / download size:** Adjust resolution filtering (`3840x2160` 4K with `1920x1080` fallback) or `pick_photo_url` (`full` vs. `regular`) in `fetch_wallpaper.py` to balance quality and download speed.
 
 ## Usage 🚀
 
-Here’s how to run it:
+1. Ensure `unsplash_wall_changer` is set in your environment and `requests` is installed.
+2. Run your batch script (for example, `wallpaper_changer.bat`). Run **as Administrator** if the script modifies `HKLM` registry keys.
+3. Confirm `downloads\wallpaper.jpg` is downloaded and your desktop / lock screen updates.
 
-    Configure:
-        Edit fetch_wallpaper.py and insert your API key.
-    Execute:
-        Double-click:
-        bash
+## Scheduling with Windows Task Scheduler ⏰
 
-        run_wallpaper_script.bat
-        Run as Administrator if needed (right-click > "Run as Administrator").
-    Enjoy:
-        Your desktop and lock screen update with a new image! 🎉
+1. Press **Win + S**, open **Task Scheduler**, and select **Create Task**.
+2. On the **General** tab:
+* Enter a task name (for example, `Wallpaper Changer`).
+* Check **Run with highest privileges** if the script writes to `HKLM` registry keys.
 
-## Scheduling the Script ⏰
 
-Schedule it with Windows Task Scheduler:
+3. On the **Triggers** tab:
+* Click **New**, choose **On a schedule**, and set your desired interval and start time.
 
-    Open Task Scheduler:
-        Win + S > "Task Scheduler".
-    Create Task:
-        Click "Create Task".
-    General Tab:
-        Name: "Wallpaper Changer".
-        Check "Run with highest privileges".
-    Triggers Tab:
-        "New" > "On a schedule".
-        Set frequency/time (e.g., Daily, 8:00 AM).
-    Actions Tab:
-        "New" > "Start a program".
-        Program: Full path to the batch file:
-        plaintext
 
-        C:\Scripts\run_wallpaper_script.bat
-    Save:
-        Click OK and test by running the task manually.
+4. On the **Actions** tab:
+* Click **New** and keep **Action** set to **Start a program**.
+* **Program/script:** Enter the full path to your `.bat` file (for example, `C:\Path\To\Your\Folder\wallpaper_changer.bat`).
+* **Add arguments (optional):** Leave blank unless your script expects custom arguments.
+* **Start in (optional):** Enter the folder containing your `.bat` file (for example, `C:\Path\To\Your\Folder`) so relative paths resolve properly.
 
-Your wallpaper will now change on schedule! ⏳
-## Customizing Wallpaper Themes 🎨
 
-Tweak these variables in fetch_wallpaper.py:
-Search Query
+5. Save the task, select it in Task Scheduler, click **Run**, and verify that **Last Run Result** is `(0x0)`.
 
-    Variable: search_query
-    Default: 'monochrome'.
-    Purpose: Define a theme or leave empty for random.
-    Example:
-    python
+## Registry Entries 🔧
 
-    search_query = 'nature'  # Fetches nature-themed wallpapers
+Depending on how `set_wallpaper_lockscreen.ps1` is configured, it may update:
 
-Collection ID
+* **Desktop Wallpaper** (`HKEY_CURRENT_USER\Control Panel\Desktop`)
+* `WallPaper`: Path to the wallpaper image file.
+* `TileWallpaper`: `0` (disables tiling).
 
-    Variable: collection_id
-    Default: '' (no specific collection).
-    Purpose: Pull from a curated Unsplash collection (find IDs in collection URLs, e.g., 1065976).
-    Example:
-    python
 
-collection_id = '1065976'  # Nature collection
-How to Edit:
+* **Lock Screen & CSP Personalization** (`HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP`)
+* `LockScreenImagePath` / `LockScreenImageStatus` / `LockScreenImageUrl`
+* `DesktopImagePath` / `DesktopImageStatus` / `DesktopImageUrl`
 
-    Open fetch_wallpaper.py in a text editor.
-    Update the values:
-    python
 
-        search_query = 'space'
-        collection_id = '1234567'
-        Save and run the script.
+
+Writing to `HKEY_LOCAL_MACHINE` requires elevated permissions.
 
 ## Troubleshooting 🛠️
 
-    Registry Permissions:
-        "Access Denied"? Run as Administrator.
-    PowerShell Policy:
-        Blocked? Re-run:
-        powershell
+* **`ModuleNotFoundError: No module named 'requests'`:** Run `pip install requests` for the exact Python installation invoked by your `.bat` script.
+* **Missing API key error:** Verify `unsplash_wall_changer` is defined in the target environment and restart open shells or Task Scheduler after adding it.
+* **`Requested registry access is not allowed` on `HKLM`:** Run the terminal or batch script as Administrator, or enable **Run with highest privileges** in Task Scheduler.
+* **PowerShell script blocked by execution policy:** Run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` in an elevated PowerShell window.
+* **Task Scheduler fails or cannot find files:** Confirm **Start in (optional)** is set to the script's directory and verify all file paths in the `.bat` and `.ps1` scripts.
 
-    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+## Future Enhancements & Notes 🌈
 
-API Errors:
-
-    Verify your API key and rate limits.
-
-Debug:
-
-    Run manually in PowerShell:
-    powershell
-
-        .\set_wallpaper_lockscreen.ps1
-
-## Future Enhancements 🌈
-
-    Add multi-monitor support.
-    Modify wallpaper fit style via registry.
-    Use local images instead of Unsplash.
-
-## Notes 📝
-
-    Ensure script paths in run_wallpaper_script.bat are correct.
-    Keep your Unsplash API key secure.
-
-### Enjoy your dynamic wallpapers! ⭐ Star this repo if you find it useful! 😊
+* Add multi-monitor wallpaper support and configurable wallpaper fit modes.
+* Keep `downloads/` and any local secrets out of version control (`.gitignore`), and never commit API keys to the repository.
+* Review Unsplash's API guidelines if you distribute the tool publicly, as Unsplash restricts wallpaper-focused applications.
